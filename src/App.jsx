@@ -1,14 +1,14 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger, SplitText } from 'gsap/all';
-
-gsap.registerPlugin(ScrollTrigger, SplitText);
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
 
 const App = () => {
-  return (
-    <div className="flex-center text-[#DD2200] text-4xl font-bold">
-      <h1>Hello GSAP!</h1>
-    </div>
-  )
-}
+  return (<>
+    <Navbar />
+    <Hero />
+    <div 
+    className='h-dvh bg-black'></div>
+    </>
+  );
+};
 
-export default App
+export default App;

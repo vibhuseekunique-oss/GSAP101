@@ -1,0 +1,69 @@
+---
+description: Project learnings and scope rules (canonical file src/context/learnings.md)
+alwaysApply: true
+---
+
+# Project learnings
+
+Follow this before implementing or wiring code. Canonical doc: `src/context/learnings.md` (keep in sync when you extend learnings).
+
+## Do not wire what was not asked for
+
+**Rule:** Do not import, render, or wire UI or content the user did not request—heroes, videos, extra sections, or placeholder markup added only to “preview” an effect.
+
+**When something extra seems necessary:** Add only the minimum required for the requested feature, and say so explicitly before doing it. Ask if that minimum is acceptable when it changes what appears on screen.
+
+**Exception:** Fixing broken builds, lint, or dependencies directly tied to the requested change is in scope. Cosmetic or structural page content is not, unless the user asks for it.
+
+### Incident: glass navbar (Velvet pour)
+
+**Asked for:** Scroll-driven glassmorphism on the navbar only.
+
+**What went wrong:** `App.jsx` was expanded with a full hero (noise, leaves, copy), drink video, and multiple placeholder sections so the blur could be demoed.
+
+**Correct approach:** Implement the navbar (glass layer, GSAP/ScrollTrigger, styles). Leave `App.jsx` as the user had it—typically just `<Navbar />`. Scroll-linked frost works once the user mounts their own page content under the fixed bar; that content was not part of the request.
+
+## Easing for entrances (opacity and movement)
+
+**Rule:** Whenever an animation involves **fading** (`opacity`), **moving** (`transform` / position), or both, use **ease-out** motion: **fast at the start, slow at the end**. The element should **settle** into its final place, not snap or feel uniformly rushed. Never use **`ease-in`** on UI entrances (it starts slow where the user is looking).
+
+### Mental model: carrom striker
+
+Think of each animated piece like a **striker on a carrom board**:
+
+1. **Hit hard** — it leaves quickly (strong start).
+2. **Friction on the board** — it slows more and more as it travels.
+3. **Gentle stop** — it lands in the pocket without a jerk.
+
+If the whole move feels “too fast” end-to-end, lengthen duration slightly and/or use a **stronger** ease-out so the **deceleration at the end** is obvious—not a shorter linear-feeling pop.
+
+### Defaults for this repo (GSAP and CSS)
+
+| Use | Value |
+|-----|--------|
+| Entrance easing (GSAP timeline `defaults.ease` or per tween) | `cubic-bezier(0.23, 1, 0.32, 1)` — same as strong CSS `--ease-out` in animation review standards |
+| Avoid | `ease-in` on enter; weak built-in CSS `ease-out` alone when motion should feel premium |
+| Properties | Prefer **opacity** + **transform** only (`y`, `yPercent`, etc.) |
+| Reduced motion | Drop movement; keep short **opacity** fades so content still appears legibly |
+
+Tune **duration** by role (e.g. hero lead vs support copy), but keep the **same easing family** across one choreographed intro so it reads as one gesture.
+
+### Reference implementation
+
+Hero first-load intro in `src/components/Hero.jsx`: shared `INTRO_EASE`, `LEAD_DURATION` / `SUPPORT_DURATION`, SplitText reveals with ease-out settle. When adding similar motion elsewhere, match this pattern unless the user specifies otherwise.
+
+## Blending flat video (or image) backgrounds with textured UI
+
+**Problem:** Opaque flat black in video/image on a **noisy/grain** page shows a visible **rectangle**; `object-contain` letterboxing makes it worse (grain beside solid black).
+
+**Do not** fix this by lowering whole-media opacity alone—it muddies the subject; use opacity only as a small polish after blend mode.
+
+### Recipe (this repo)
+
+1. **Stack** in `isolation: isolate` stage: grain behind → media → optional light grain overlay on top (below text/UI).
+2. **Media:** `mix-blend-mode: screen` (or `lighten` if washed out) on dark-bg + bright-subject assets over dark UI.
+3. **`object-cover`** full-bleed to avoid side seams; grain layers fill the stage.
+4. **Tokens:** `--hero-video-opacity`, `--hero-grain-overlay-opacity` in `src/index.css` `@theme`.
+5. **Z-index:** hero copy and PNG decor above overlay (`z-10`).
+
+**Reference:** `src/components/Hero.jsx` (`.video-stage`), `src/index.css` (`#hero .video`, `.hero-grain`, `.hero-grain-overlay`). True alpha needs a transparent export; blend + grain is the pragmatic dark-UI approach until then.
