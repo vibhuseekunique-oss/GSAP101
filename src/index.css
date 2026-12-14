@@ -110,22 +110,28 @@ body {
         @apply absolute inset-0 size-full bg-[url("/images/noise.png")];
     }
 
+    .pour-stage {
+        @apply pointer-events-none fixed inset-0 z-[8] isolate overflow-visible;
+    }
+
+    .pour-grain {
+        @apply pointer-events-none absolute inset-0 z-0 size-full bg-[url("/images/noise.png")];
+    }
+
+    .pour-grain-overlay {
+        @apply pointer-events-none absolute inset-0 z-[2] size-full bg-[url("/images/noise.png")];
+        opacity: var(--hero-grain-overlay-opacity);
+        mix-blend-mode: soft-light;
+    }
+
+    .pour-video {
+        @apply pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover object-bottom;
+        opacity: var(--hero-video-opacity);
+        mix-blend-mode: screen;
+    }
+
     #hero {
-        @apply relative z-10 min-h-dvh w-full overflow-hidden border border-transparent bg-black;
-
-        .video-stage {
-            @apply absolute inset-0 isolate z-0;
-        }
-
-        .hero-grain {
-            @apply pointer-events-none absolute inset-0 z-0 size-full bg-[url("/images/noise.png")];
-        }
-
-        .hero-grain-overlay {
-            @apply pointer-events-none absolute inset-0 z-[2] size-full bg-[url("/images/noise.png")];
-            opacity: var(--hero-grain-overlay-opacity);
-            mix-blend-mode: soft-light;
-        }
+        @apply relative z-10 min-h-dvh w-full overflow-visible border border-transparent bg-transparent;
 
         h1.title {
             @apply relative z-10 md:mt-32 mt-40 overflow-hidden text-center text-8xl leading-none font-modern-negra md:text-[20vw];
@@ -175,16 +181,11 @@ body {
                 }
             }
         }
-
-        .video {
-            @apply pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover object-bottom;
-            opacity: var(--hero-video-opacity);
-            mix-blend-mode: screen;
-        }
     }
 
     #cocktails {
-        @apply relative min-h-dvh w-full overflow-hidden;
+        @apply relative z-10 min-h-dvh w-full overflow-hidden bg-transparent;
+        background-image: none;
 
         #c-left-leaf {
             @apply absolute left-0 md:bottom-0 md:top-auto -top-20 md:w-fit w-1/3;
@@ -207,6 +208,15 @@ body {
 
             h2 {
                 @apply text-xl font-medium;
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                .popular > h2,
+                .popular li,
+                .loved > h2,
+                .loved li {
+                    opacity: 0;
+                }
             }
 
             ul {
